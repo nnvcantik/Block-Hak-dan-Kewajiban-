@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blok Hak & Kewajiban Sekolah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dff1ff;--ink:#17324d;--panel:#ffffff;--grid:#2f4d6b;--empty:#3d6086;--accent:#ff8a3d;--ok:#12a36b;--bad:#e0405a;--shadow:rgba(23,50,77,.25);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e2233;--ink:#e8f3ff;--panel:#1a3550;--shadow:rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#0e2233;--ink:#e8f3ff;--panel:#1a3550;--shadow:rgba(0,0,0,.5)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Fredoka','Trebuchet MS',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{width:min(94vw,440px);display:flex;justify-content:space-between;align-items:center;padding:10px 0 6px;gap:8px}
+h1{font-size:17px;margin:0;font-weight:700;line-height:1.1}
+.stat{background:var(--panel);border-radius:12px;padding:4px 10px;font-weight:600;font-size:15px;box-shadow:0 2px 0 var(--shadow);text-align:center;min-width:64px}
+.stat small{display:block;font-size:11px;font-weight:400;opacity:.7}
+.pips{display:flex;gap:6px;margin:2px 0 8px}
+.pip{width:34px;height:34px;border-radius:9px;background:var(--panel);display:grid;place-items:center;font-weight:700;font-size:18px;color:#9aa9b8;box-shadow:0 2px 0 var(--shadow)}
+.pip.on{background:linear-gradient(#ffd54a,#f5a60f);color:#6b3d00}
+.pip.now{outline:3px solid var(--accent)}
+#board{--cs:min(11.3vw,6.4vh,50px);display:grid;grid-template-columns:repeat(8,var(--cs));grid-template-rows:repeat(8,var(--cs));background:var(--grid);padding:6px;border-radius:14px;box-shadow:0 6px 0 var(--shadow)}
+.cell,.blk{width:var(--cs);height:var(--cs);border:2px solid transparent;background-clip:padding-box;border-radius:9px;display:grid;place-items:center;font-weight:700}
+.cell{background-color:var(--empty)}
+.f,.blk{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),inset 0 4px 0 rgba(255,255,255,.3)}
+.c0{background-color:#ef476f}.c1{background-color:#f4b400}.c2{background-color:#06b88a}.c3{background-color:#1a8fd1}.c4{background-color:#9b5de5}.c5{background-color:#f4772e}
+.q{background:linear-gradient(#ffe066,#f2a900);color:#7a4300;font-size:calc(var(--cs)*.6);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),inset 0 4px 0 rgba(255,255,255,.5);animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{filter:brightness(1.18)}}
+.pop{animation:pop .26s ease-in forwards}
+@keyframes pop{to{transform:scale(0);opacity:0}}
+.pv{background-color:rgba(255,255,255,.55)}
+.bad{background-color:rgba(224,64,90,.5)}
+#tray{width:min(94vw,440px);display:flex;justify-content:space-around;align-items:center;height:calc(var(--cs,40px)*3 + 30px);margin-top:12px}
+#tray{--cs:min(7vw,4.5vh,28px)}
+.slot{flex:1;display:flex;justify-content:center;align-items:center;height:100%}
+.piece{display:grid;touch-action:none;cursor:grab}
+.piece .blk{width:var(--cs);height:var(--cs)}
+.ghost{position:fixed;left:0;top:0;display:grid;pointer-events:none;z-index:20;opacity:.92;filter:drop-shadow(0 8px 6px var(--shadow))}
+#modal{position:fixed;inset:0;background:rgba(8,20,32,.7);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+#modal.show{display:flex}
+.card{background:var(--panel);width:min(100%,440px);border-radius:20px;padding:20px;box-shadow:0 8px 0 var(--shadow);max-height:92vh;overflow:auto}
+.card h2{margin:0 0 8px;font-size:21px;line-height:1.2}
+.card p{margin:0 0 12px;font-size:16px;line-height:1.45}
+.tag{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600;margin-bottom:8px}
+.opt,.btn{display:flex;width:100%;gap:10px;align-items:center;text-align:left;font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--bg);border:3px solid transparent;border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.opt b{background:var(--ink);color:var(--panel);border-radius:8px;min-width:28px;height:28px;display:grid;place-items:center;flex:none}
+.opt.right{border-color:var(--ok);background:rgba(18,163,107,.18)}
+.opt.wrong{border-color:var(--bad);background:rgba(224,64,90,.18)}
+.btn{justify-content:center;background:var(--accent);color:#fff;font-size:18px;margin:6px 0 0;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.fb{border-radius:14px;padding:10px 12px;margin:4px 0 6px;font-size:15px;line-height:1.45}
+.fb.ok{background:rgba(18,163,107,.18)}.fb.no{background:rgba(224,64,90,.18)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.q{animation:none}.pop{animation-duration:.01s}}
+#lvl{font-weight:600;font-size:14px;margin-bottom:4px;text-align:center}#mu{border:0;color:var(--ink);cursor:pointer;font-size:18px;min-width:44px}
+.tag2{display:inline-block;background:var(--bg);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Blok Hak &amp; Kewajiban</h1>
+  <div class="stat"><small>Skor</small><span id="sc">0</span></div>
+  <div class="stat"><small>Koin</small><span id="co">0</span></div>
+  <button class="stat" id="mu" aria-label="Suara">🔊</button>
+</header>
+<div id="lvl"></div><div class="pips" id="pips"></div>
+<div id="board"></div>
+<div id="tray"></div>
+<div id="modal"><div class="card" id="card"></div></div>
+
+<script>
+const N=8;
+const SH=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[0,1],[1,0]],[[0,1],[1,0],[1,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]]];
+const LV=[
+{n:"Konsep Dasar",tp:"Menjelaskan pengertian hak dan kewajiban serta hubungan keduanya.",d:"Ceritakan satu contoh hak dan satu contoh kewajibanmu. Mengapa keduanya harus seimbang?",j:["Aku akan menyelesaikan tugasku dulu.","Aku akan mengingat kewajibanku setiap hari.","Aku akan bertanggung jawab atas tugasku."],qs:[
+{t:"P",q:"Apa pengertian hak?",o:["Segala sesuatu yang pantas dan layak kita terima","Segala sesuatu yang dilarang","Pekerjaan yang harus selesai hari ini","Hukuman karena melanggar aturan"],a:0,e:"Hak adalah segala sesuatu yang pantas, layak, dan sah kita terima dan miliki."},
+{t:"P",q:"Apa pengertian kewajiban?",o:["Sesuatu yang boleh ditinggalkan","Sesuatu yang harus dikerjakan dengan penuh tanggung jawab","Sesuatu yang kita minta dari orang lain","Hadiah dari guru"],a:1,e:"Kewajiban adalah sesuatu yang harus dilaksanakan dengan tanggung jawab sesuai aturan."},
+{t:"P",q:"Bagaimana hubungan hak dan kewajiban?",o:["Tidak berhubungan","Hak lebih penting dari kewajiban","Berjalan beriringan dan tidak bisa dipisahkan","Kewajiban hanya untuk orang dewasa"],a:2,e:"Hak dan kewajiban harus seimbang dan berjalan beriringan."},
+{t:"K",q:"Nurul ingin mendapat nilai bagus, tetapi belum mengerjakan tugas. Apa yang sebaiknya Nurul lakukan?",o:["Meminta nilai langsung","Menyalin pekerjaan teman","Menunggu nilai datang sendiri","Mengerjakan tugasnya dulu"],a:3,e:"Nilai adalah hak yang diperoleh setelah Nurul menjalankan kewajibannya, yaitu mengerjakan tugas."},
+{t:"S",q:"Mengapa kewajiban perlu didahulukan sebelum menuntut hak?",o:["Agar tertib dan adil bagi semua","Agar bisa menyuruh teman","Agar mendapat hadiah lebih banyak","Agar guru senang saja"],a:0,e:"Mendahulukan kewajiban menumbuhkan tanggung jawab dan menciptakan keadilan."}]},
+{n:"Hak dan Kewajiban di Keluarga",tp:"Menunjukkan contoh hak dan kewajiban anak sebagai anggota keluarga.",d:"Kewajiban apa di rumah yang bisa kamu lakukan mulai hari ini? Bagaimana caramu membantu Inaq (ibu) dan Amaq (bapak)?",j:["Aku akan membantu pekerjaan rumah.","Aku akan mendengarkan nasihat orang tua.","Aku akan menjaga kebersihan kamarku."],qs:[
+{t:"P",q:"Manakah yang termasuk hak anak di rumah?",o:["Menyapu halaman","Mendapat kasih sayang dan perlindungan orang tua","Mencuci piring","Membersihkan kamar"],a:1,e:"Hak anak antara lain kasih sayang, perlindungan, makanan bergizi, tempat tinggal layak, dan waktu bermain."},
+{t:"P",q:"Manakah yang termasuk kewajiban anak di rumah?",o:["Mendapat makanan bergizi","Bermain sepuasnya","Membantu pekerjaan rumah","Mendapat tempat tinggal layak"],a:2,e:"Kewajiban anak antara lain belajar rajin, membantu pekerjaan rumah, dan menjaga kebersihan kamar."},
+{t:"P",q:"Inaq (ibu) menyiapkan makanan bergizi untuk Zul. Itu adalah ... Zul.",o:["Kewajiban","Hukuman untuk","Hak","Tugas piket untuk"],a:2,e:"Mendapat makanan bergizi adalah hak anak."},
+{t:"K",q:"Nurul ingin bermain, tetapi Inaq menasihati agar belajar dulu. Tindakan Nurul yang tepat adalah ...",o:["Belajar dulu, lalu bermain","Pura-pura tidak mendengar","Marah kepada Inaq","Bermain sampai malam"],a:0,e:"Nurul mematuhi nasihat orang tua dan tetap bisa menikmati haknya bermain setelah kewajiban selesai."},
+{t:"S",q:"Amaq (bapak) menasihati Lalu Dika agar merapikan kamar. Sikap yang menunjukkan Lalu Dika menghormati orang tua adalah ...",o:["Menunda sampai Amaq marah","Mendengarkan dan melaksanakannya dengan senang hati","Menjawab dengan nada tinggi","Menyuruh adik merapikannya"],a:1,e:"Menghormati orang tua ditunjukkan dengan mendengarkan nasihat dan melaksanakannya."}]},
+{n:"Hak dan Kewajiban di Sekolah",tp:"Membedakan dan melaksanakan hak dan kewajiban sebagai warga sekolah.",d:"Jika temanmu ribut saat guru menjelaskan, apa yang akan kamu katakan dengan sopan?",j:["Aku akan datang tepat waktu.","Aku akan menjaga kebersihan kelas.","Aku akan menghormati guru dan teman."],qs:[
+{t:"P",q:"Manakah yang termasuk hak siswa di sekolah?",o:["Bertanya saat belum paham","Datang terlambat","Membuang sampah sembarangan","Berbicara saat upacara"],a:0,e:"Hak siswa antara lain mendapat ilmu, bertanya, belajar dengan nyaman, dan memakai fasilitas sekolah."},
+{t:"P",q:"Manakah yang termasuk kewajiban siswa di sekolah?",o:["Menggunakan perpustakaan","Memperoleh nilai","Datang tepat waktu","Mendapat bimbingan guru"],a:2,e:"Kewajiban siswa antara lain datang tepat waktu, berseragam sesuai aturan, dan menghormati guru."},
+{t:"P",q:"Lalu Dika berbicara keras saat guru menjelaskan sehingga Nurul tidak bisa mendengar. Hak Nurul yang terganggu adalah ...",o:["Hak bermain","Hak belajar dalam suasana aman dan nyaman","Hak mendapat hadiah","Hak pulang cepat"],a:1,e:"Menjaga kerukunan berarti tidak mengganggu hak teman untuk belajar dengan nyaman."},
+{t:"K",q:"Hari ini giliran Zul piket kelas. Temannya mengajak bermain lebih dulu. Tindakan Zul yang tepat adalah ...",o:["Ikut bermain dan meninggalkan piket","Menyelesaikan piket dulu, lalu bermain","Menyuruh teman lain piket","Pura-pura sakit"],a:1,e:"Piket adalah kewajiban siswa. Zul melaksanakannya dulu, baru menikmati haknya bermain."},
+{t:"S",q:"Setelah membaca, Baiq Rini mengembalikan buku ke rak perpustakaan. Sikap itu menunjukkan ...",o:["Takut kepada guru","Ingin mendapat pujian saja","Tanggung jawab menjaga fasilitas sekolah","Terpaksa karena disuruh"],a:2,e:"Menjaga fasilitas sekolah adalah wujud tanggung jawab sebagai warga sekolah."}]},
+{n:"Menghargai Hak dan Kewajiban",tp:"Menunjukkan sikap menghargai hak orang lain dan melaksanakan kewajiban di keluarga dan sekolah.",d:"Kapan hakmu bisa bertemu dengan hak temanmu? Bagaimana cara kalian menyelesaikannya dengan adil?",j:["Aku akan bergantian dengan temanku.","Aku akan mendengarkan pendapat teman.","Aku akan menghargai hak orang lain."],qs:[
+{t:"P",q:"Manakah contoh melaksanakan kewajiban tanpa mengganggu hak teman?",o:["Tidak membuat gaduh saat guru menjelaskan","Bermain bola di dalam kelas","Berbicara keras saat teman belajar","Mengambil mainan teman tanpa izin"],a:0,e:"Kewajiban dilaksanakan tanpa mengganggu hak teman, misalnya tidak gaduh saat guru menjelaskan."},
+{t:"P",q:"Apa manfaat menjaga keseimbangan hak dan kewajiban?",o:["Membuat kita mudah berselisih","Membentuk karakter disiplin dan keharmonisan","Membuat kita malas","Membuat orang lain takut"],a:1,e:"Keseimbangan hak dan kewajiban membentuk disiplin, tanggung jawab, dan hidup rukun."},
+{t:"K",q:"Nurul dan Zul ingin memakai bola yang sama saat istirahat. Tindakan yang tepat adalah ...",o:["Berebut sampai bola rusak","Bergantian dan membuat kesepakatan","Melapor tanpa bicara dulu","Mengambil bola dengan paksa"],a:1,e:"Keduanya punya hak bermain. Bergantian menghargai hak masing-masing."},
+{t:"K",q:"Dalam diskusi kelas, pendapat Baiq Rini berbeda dengan pendapat Zul. Sikap yang tepat adalah ...",o:["Mendengarkan dan menghargai pendapat","Menertawakan pendapat Baiq Rini","Memaksa pendapat sendiri","Diam dan pergi"],a:0,e:"Setiap siswa berhak menyampaikan pendapat dan wajib menghargai pendapat teman."},
+{t:"S",q:"Mengapa kita harus menghargai hak orang lain?",o:["Agar mendapat hadiah","Agar tidak terjadi perselisihan dan hidup rukun","Agar bisa menyuruh orang lain","Agar tidak perlu belajar"],a:1,e:"Saling menghargai hak membuat keluarga dan sekolah harmonis."}]}
+];
+const TY={P:"Pengetahuan",K:"Keterampilan: memilih tindakan",S:"Sikap"};
+const PRAISE=["Hebat!","Keren!","Mantap!","Pintar sekali!","Luar biasa!"];
+const $=s=>document.querySelector(s);
+let board,pieces,score=0,coins=0,qi=0,lv=0,busy=false,drag=null,cur=null;
+const cells=[];
+const bd=$('#board');
+for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='cell';bd.append(d);cells.push(d)}
+
+function newBoard(){board=Array.from({length:N},()=>Array(N).fill(null));ensureQ();deal()}
+function ensureQ(){
+  if(board.flat().includes('q'))return;
+  const e=[];board.forEach((r,y)=>r.forEach((v,x)=>{if(v===null)e.push([y,x])}));
+  if(e.length){const [y,x]=e[Math.floor(Math.random()*e.length)];board[y][x]='q'}
+}
+function fits(s,r,c){return s.every(([dy,dx])=>{const y=r+dy,x=c+dx;return y>=0&&y<N&&x>=0&&x<N&&board[y][x]===null})}
+function anyFit(s){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(s,r,c))return true;return false}
+function deal(){
+  for(let t=0;t<30;t++){
+    pieces=[0,1,2].map(()=>({s:SH[Math.floor(Math.random()*SH.length)],c:Math.floor(Math.random()*6)}));
+    if(pieces.some(p=>anyFit(p.s)))break;
+  }
+}
+function paint(){
+  board.forEach((row,y)=>row.forEach((v,x)=>{
+    const d=cells[y*N+x];
+    d.className='cell'+(v==='q'?' q':v!==null?' f c'+v:'');
+    d.textContent=v==='q'?'?':'';
+  }));
+  $('#sc').textContent=String(score).padStart(5,'0');
+  $('#co').textContent='x'+String(coins).padStart(2,'0');
+  $('#lvl').textContent='Level '+(lv+1)+' dari 4: '+LV[lv].n;
+  $('#pips').innerHTML=[0,1,2,3,4].map(i=>`<div class="pip${i<qi?' on':''}${i===qi?' now':''}">?</div>`).join('');
+  const tray=$('#tray');tray.innerHTML='';
+  pieces.forEach((p,i)=>{
+    const slot=document.createElement('div');slot.className='slot';
+    if(p){const el=build(p);el.classList.add('piece');el.addEventListener('pointerdown',e=>startDrag(e,i));slot.append(el)}
+    tray.append(slot);
+  });
+}
+function dims(s){return[Math.max(...s.map(a=>a[0]))+1,Math.max(...s.map(a=>a[1]))+1]}
+function build(p){
+  const [h,w]=dims(p.s),el=document.createElement('div');
+  el.style.gridTemplateColumns=`repeat(${w},var(--cs))`;el.style.gridTemplateRows=`repeat(${h},var(--cs))`;
+  p.s.forEach(([y,x])=>{const b=document.createElement('div');b.className='blk c'+p.c;b.style.gridArea=`${y+1}/${x+1}`;el.append(b)});
+  return el;
+}
+function startDrag(e,i){
+  if(busy)return;e.preventDefault();
+  const p=pieces[i],bs=getComputedStyle(bd),cs=cells[0].getBoundingClientRect().width;
+  const g=build(p);g.classList.add('ghost');g.style.setProperty('--cs',cs+'px');
+  document.body.append(g);
+  const [h,w]=dims(p.s);
+  drag={i,p,g,cs,w:w*cs,h:h*cs,r:-9,c:-9,ok:false};
+  moveDrag(e);
+}
+function clearPv(){cells.forEach(d=>d.classList.remove('pv','bad'))}
+function moveDrag(e){
+  if(!drag)return;
+  const gx=e.clientX-drag.w/2,gy=e.clientY-drag.h-48;
+  drag.g.style.transform=`translate(${gx}px,${gy}px)`;
+  const rc=cells[0].getBoundingClientRect();
+  const c=Math.round((gx-rc.left)/drag.cs),r=Math.round((gy-rc.top)/drag.cs);
+  drag.r=r;drag.c=c;drag.ok=fits(drag.p.s,r,c);
+  clearPv();
+  drag.p.s.forEach(([dy,dx])=>{const y=r+dy,x=c+dx;if(y>=0&&y<N&&x>=0&&x<N&&board[y][x]===null)cells[y*N+x].classList.add(drag.ok?'pv':'bad')});
+}
+function endDrag(){
+  if(!drag)return;
+  const d=drag;drag=null;d.g.remove();clearPv();
+  if(d.ok)place(d);
+}
+window.addEventListener('pointermove',moveDrag);
+window.addEventListener('pointerup',endDrag);
+window.addEventListener('pointercancel',()=>{if(drag){drag.g.remove();drag=null;clearPv()}});
+
+function place(d){
+  busy=true;
+  d.p.s.forEach(([dy,dx])=>board[d.r+dy][d.c+dx]=d.p.c);
+  score+=d.p.s.length;pieces[d.i]=null;sfx("place");
+  const rows=[],cols=[];
+  for(let y=0;y<N;y++)if(board[y].every(v=>v!==null))rows.push(y);
+  for(let x=0;x<N;x++)if(board.every(r=>r[x]!==null))cols.push(x);
+  const set=new Set();let hitQ=false;
+  rows.forEach(y=>{for(let x=0;x<N;x++)set.add(y*N+x)});
+  cols.forEach(x=>{for(let y=0;y<N;y++)set.add(y*N+x)});
+  paint();
+  if(!set.size){after(false);return}
+  const n=rows.length+cols.length;sfx("clear");score+=n*10*n;
+  set.forEach(k=>{if(board[Math.floor(k/N)][k%N]==='q')hitQ=true;cells[k].classList.add('pop')});
+  setTimeout(()=>{
+    set.forEach(k=>board[Math.floor(k/N)][k%N]=null);
+    after(hitQ);
+  },270);
+}
+function after(hitQ){
+  if(pieces.every(p=>!p))deal();
+  ensureQ();paint();
+  if(hitQ){quiz();return}
+  checkOver();
+}
+function checkOver(){
+  if(pieces.some(p=>p&&anyFit(p.s))){busy=false;return}
+  show(`<h2>Papan sudah penuh</h2><p>Tidak ada blok yang muat lagi. Tenang, soal yang sudah kamu jawab tetap tersimpan.</p><button class="btn" id="go">Main lagi</button>`);
+  $('#go').onclick=()=>{hide();newBoard();paint();busy=false};
+}
+function show(h){$('#card').innerHTML=h;$('#modal').classList.add('show')}
+function hide(){$('#modal').classList.remove('show')}
+
+function quiz(){
+  busy=true;sfx("q");
+  const Q=LV[lv].qs[qi],idx=Q.o.map((_,i)=>i).sort(()=>Math.random()-.5),L='ABCD';
+  show(`<span class="tag">Level ${lv+1}, Soal ${qi+1} dari 5</span> <span class="tag2">${TY[Q.t]}</span><h2>${Q.q}</h2>`+
+    idx.map((k,j)=>`<button class="opt" data-k="${k}"><b>${L[j]}</b><span>${Q.o[k]}</span></button>`).join('')+`<div id="res"></div>`);
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+}
+function answer(k){
+  const Q=LV[lv].qs[qi],ok=k===Q.a;
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.k;if(v===Q.a)b.classList.add('right');else if(v===k)b.classList.add('wrong')});
+  if(ok){
+    const pr=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    score+=1000;coins++;qi++;paint();sfx('ok');say(pr+' Jawabanmu benar');
+    const last=qi>=5;
+    $('#res').innerHTML=`<div class="fb ok"><b>${pr}</b> +1000 skor, +1 koin.<br>${Q.e}</div><button class="btn" id="nx">${last?(lv>=3?'Lihat hasil':'Selesaikan level'):'Lanjut main'}</button>`;
+    $('#nx').onclick=()=>{hide();if(last){diskusi(lv>=3?win:levelDone)}else checkOver()};
+  }else{
+    sfx('bad');say('Ayo, coba lagi');
+    $('#res').innerHTML=`<div class="fb no"><b>Belum tepat.</b> Jawaban yang benar: ${Q.o[Q.a]}.<br>${Q.e}</div><button class="btn" id="nx">Coba lagi nanti</button>`;
+    $('#nx').onclick=()=>{hide();checkOver()};
+  }
+}
+function diskusi(next){
+  busy=true;sfx('q');
+  show(`<span class="tag">Ayo diskusi</span><h2
